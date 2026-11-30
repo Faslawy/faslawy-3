@@ -540,34 +540,13 @@ test('End-to-end FASLAWY RBAC, multi-tenant isolation, plan limits, attendance, 
   assert.equal(finSum.data.monthExpensesEgp, 25);
   assert.equal(finSum.data.netProfitEgp, 5);
 
-  // 16. Homework & Submissions (with cross-tenant 404 checks)
-  const hwRes = await reqJson<{id: string}>('/api/teacher/homework', {
+  // 16. Homework is intentionally out of scope in Faslawy 3.
+  const homeworkRoute = await reqJson('/api/teacher/homework', {
     method: 'POST',
     token: tokenA,
-    body: {groupId: g1.data.id, title: 'واجب الفصل الأول'},
+    body: {groupId: g1.data.id, title: 'يجب ألا يُنشأ'},
   });
-  assert.equal(hwRes.status, 201);
-
-  const subMissingHw = await reqJson('/api/teacher/homework/nonexistent-hw/submissions', {
-    method: 'POST',
-    token: tokenA,
-    body: {studentId: st1.data.id, status: 'submitted'},
-  });
-  assert.equal(subMissingHw.status, 404);
-
-  const subCrossHw = await reqJson(`/api/teacher/homework/${hwRes.data.id}/submissions`, {
-    method: 'POST',
-    token: tokenB,
-    body: {studentId: st1.data.id, status: 'submitted'},
-  });
-  assert.equal(subCrossHw.status, 404);
-
-  const subOk = await reqJson(`/api/teacher/homework/${hwRes.data.id}/submissions`, {
-    method: 'POST',
-    token: tokenA,
-    body: {studentId: st1.data.id, status: 'graded', note: 'ممتاز'},
-  });
-  assert.equal(subOk.status, 200);
+  assert.equal(homeworkRoute.status, 404);
 
   // 17. WhatsApp Template Saving, Full Placeholder Substitution, Opt-Out Enforcement & Cross-Tenant Consent 404
   const saveTpl = await reqJson('/api/teacher/whatsapp/templates', {

@@ -13,7 +13,6 @@ const PERMISSION_LABELS: Record<string, string> = {
   finance_daily_close: 'إغلاق اليومية وجرد الخزينة',
   finance_profit_reports: 'عرض صافي الأرباح والتقارير المالية',
   exams_manage: 'إدارة الامتحانات ورصد الدرجات',
-  homework_manage: 'إدارة الواجبات والتسليمات',
   whatsapp_prepare: 'تجهيز رسائل واتساب لأولياء الأمور',
   portal_invites: 'إصدار دعوات بوابة ولي الأمر',
 };

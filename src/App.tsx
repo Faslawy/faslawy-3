@@ -152,7 +152,7 @@ export default function App() {
       );
     }
 
-    if (user.role === 'guardian') {
+    if (user.role === 'guardian' || user.role === 'student') {
       return (
         <>
           <PortalDashboard user={user} onLogout={handleLogout} />

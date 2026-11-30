@@ -1767,7 +1767,7 @@ teacherRouter.get('/finance-summary', requireTeacherScope('finance_profit_report
 });
 
 // ============================================================================
-// Exams (MCQ & Essay ONLY), Scores & Homework
+// Exams (MCQ & Essay ONLY) and scores
 // ============================================================================
 teacherRouter.get('/exams', (req, res) => {
   const db = getDb();
@@ -1906,115 +1906,6 @@ teacherRouter.post('/exams/:id/scores', requireTeacherScope('exams_manage'), (re
      DO UPDATE SET score = excluded.score, note = excluded.note, recorded_by = excluded.recorded_by, updated_at = datetime('now')`,
   ).run(crypto.randomUUID(), teacherId, examId, studentId, score, note || null, req.auth!.userId);
 
-  res.json({ok: true});
-});
-
-// Homework
-teacherRouter.get('/homework', (req, res) => {
-  const db = getDb();
-  const teacherId = req.auth!.teacherId!;
-  const items = db
-    .prepare(
-      `SELECT h.*, g.name AS group_name
-       FROM homework h JOIN groups g ON g.id = h.group_id
-       WHERE h.teacher_id = ? ORDER BY h.due_date DESC`,
-    )
-    .all(teacherId);
-  res.json({homework: items});
-});
-
-teacherRouter.post('/homework', requireTeacherScope('homework_manage'), (req, res) => {
-  const {groupId, title, assignedDate, dueDate, description} = req.body ?? {};
-  if (typeof groupId !== 'string' || typeof title !== 'string' || !title.trim()) {
-    res.status(400).json({error: 'INVALID_HOMEWORK', message: 'يرجى تحديد المجموعة وعنوان الواجب.'});
-    return;
-  }
-  const db = getDb();
-  const teacherId = req.auth!.teacherId!;
-  if (!ensureActiveSub(db, teacherId, res)) return;
-
-  const group = db
-    .prepare('SELECT id FROM groups WHERE id = ? AND teacher_id = ?')
-    .get(groupId, teacherId);
-  if (!group) {
-    res.status(404).json({error: 'NOT_FOUND', message: 'المجموعة غير موجودة.'});
-    return;
-  }
-
-  const id = crypto.randomUUID();
-  db.prepare(
-    `INSERT INTO homework (id, teacher_id, group_id, title, assigned_date, due_date, description, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    id,
-    teacherId,
-    groupId,
-    title.trim(),
-    assignedDate || cairoTodayDate(),
-    dueDate || cairoTodayDate(),
-    description || null,
-    req.auth!.userId,
-  );
-  res.status(201).json({id});
-});
-
-teacherRouter.get('/homework/:id/submissions', (req, res) => {
-  const {id: homeworkId} = req.params;
-  const db = getDb();
-  const teacherId = req.auth!.teacherId!;
-  const hw = db
-    .prepare('SELECT * FROM homework WHERE id = ? AND teacher_id = ?')
-    .get(homeworkId, teacherId) as {id: string; group_id: string} | undefined;
-  if (!hw) {
-    res.status(404).json({error: 'NOT_FOUND'});
-    return;
-  }
-  const rows = db
-    .prepare(
-      `SELECT s.id AS student_id, s.name, s.numeric_code,
-              COALESCE(hs.status, 'not_submitted') AS status, hs.note
-       FROM group_students gs
-       JOIN students s ON s.id = gs.student_id
-       LEFT JOIN homework_submissions hs ON hs.homework_id = ? AND hs.student_id = s.id
-       WHERE gs.teacher_id = ? AND gs.group_id = ? AND gs.effective_to IS NULL AND s.status = 'active'
-       ORDER BY s.name ASC`,
-    )
-    .all(homeworkId, teacherId, hw.group_id);
-  res.json({homework: hw, rows});
-});
-
-teacherRouter.post('/homework/:id/submissions', requireTeacherScope('homework_manage'), (req, res) => {
-  const {id: homeworkId} = req.params;
-  const {studentId, status, note} = req.body ?? {};
-  if (typeof studentId !== 'string' || !['not_submitted', 'submitted', 'graded'].includes(status)) {
-    res.status(400).json({error: 'INVALID_STATUS'});
-    return;
-  }
-  const db = getDb();
-  const teacherId = req.auth!.teacherId!;
-  if (!ensureActiveSub(db, teacherId, res)) return;
-
-  const hw = db
-    .prepare('SELECT id FROM homework WHERE id = ? AND teacher_id = ?')
-    .get(homeworkId, teacherId);
-  if (!hw) {
-    res.status(404).json({error: 'HOMEWORK_NOT_FOUND', message: 'الواجب غير موجود.'});
-    return;
-  }
-  const student = db
-    .prepare('SELECT id FROM students WHERE id = ? AND teacher_id = ?')
-    .get(studentId, teacherId);
-  if (!student) {
-    res.status(404).json({error: 'STUDENT_NOT_FOUND', message: 'الطالب غير موجود.'});
-    return;
-  }
-
-  db.prepare(
-    `INSERT INTO homework_submissions (id, teacher_id, homework_id, student_id, status, note, updated_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT (homework_id, student_id)
-     DO UPDATE SET status = excluded.status, note = excluded.note, updated_by = excluded.updated_by, updated_at = datetime('now')`,
-  ).run(crypto.randomUUID(), teacherId, homeworkId, studentId, status, note || null, req.auth!.userId);
   res.json({ok: true});
 });
 
@@ -2471,8 +2362,6 @@ teacherRouter.get('/export/backup', (req, res) => {
     dailyClosures: db.prepare('SELECT * FROM daily_closures WHERE teacher_id = ?').all(teacherId),
     exams: db.prepare('SELECT * FROM exams WHERE teacher_id = ?').all(teacherId),
     examScores: db.prepare('SELECT * FROM exam_scores WHERE teacher_id = ?').all(teacherId),
-    homework: db.prepare('SELECT * FROM homework WHERE teacher_id = ?').all(teacherId),
-    homeworkSubmissions: db.prepare('SELECT * FROM homework_submissions WHERE teacher_id = ?').all(teacherId),
     messageTemplates: db.prepare('SELECT * FROM message_templates WHERE teacher_id = ?').all(teacherId),
     messageConsents: db.prepare('SELECT * FROM message_consents WHERE teacher_id = ?').all(teacherId),
   };

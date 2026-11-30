@@ -3,7 +3,7 @@ import {createClient, type SupabaseClient, type User} from '@supabase/supabase-j
 let cachedAdmin: SupabaseClient | null = null;
 let cachedPublic: SupabaseClient | null = null;
 
-export type SupabaseRole = 'super_admin' | 'teacher_admin' | 'assistant' | 'guardian';
+export type SupabaseRole = 'super_admin' | 'teacher_admin' | 'assistant' | 'student' | 'guardian';
 
 export interface SupabaseProfile {
   user_id: string;
@@ -24,7 +24,7 @@ export interface SupabaseAuthContext {
 const ALL_PERMISSIONS = [
   'attendance_scan', 'attendance_edit', 'students_manage', 'groups_manage',
   'finance_collect', 'finance_expenses', 'finance_daily_close', 'finance_profit_reports',
-  'exams_manage', 'homework_manage', 'whatsapp_prepare', 'portal_invites',
+  'exams_manage', 'whatsapp_prepare', 'portal_invites',
 ] as const;
 
 export function isSupabaseConfigured(): boolean {

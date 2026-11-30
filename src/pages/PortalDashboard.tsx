@@ -9,7 +9,6 @@ import {
   QrCode,
   CheckCircle2,
   Clock,
-  BookCheck,
   Maximize2,
   X,
 } from 'lucide-react';
@@ -64,7 +63,6 @@ interface StudentPortalData {
   }>;
   charges: Array<{id: string; title: string; amount_egp: number; status: string; due_date: string}>;
   payments: Array<{id: string; amount_egp: number; payment_method: string; paid_at: string; is_reversal: number}>;
-  homework: Array<{title: string; due_date: string; status: string}>;
 }
 
 export function PortalDashboard({user, onLogout}: {user: AuthUser; onLogout: () => void}) {
@@ -307,7 +305,7 @@ export function PortalDashboard({user, onLogout}: {user: AuthUser; onLogout: () 
               </section>
             )}
 
-            {/* Exams & Homework Section */}
+            {/* Exams Section */}
             {(tab === 'home' || tab === 'exams') && (
               <section className="space-y-4">
                 <div className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#073D32]/10">
@@ -334,30 +332,6 @@ export function PortalDashboard({user, onLogout}: {user: AuthUser; onLogout: () 
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-[#073D32]/10">
-                  <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#073D32]">
-                    <BookCheck className="h-4 w-4 text-[#D4A63A]" />
-                    <span>الواجبات المنزلية</span>
-                  </h2>
-                  <div className="mt-3 space-y-2 text-xs">
-                    {portalData.homework.length === 0 ? (
-                      <p className="text-[#64736D]">لا توجد واجبات مسجلة.</p>
-                    ) : (
-                      portalData.homework.map((hw, idx) => (
-                        <div key={idx} className="flex items-center justify-between rounded-xl bg-[#F5F8F6] px-3 py-2">
-                          <span className="font-bold">{hw.title}</span>
-                          <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#075B45]">
-                            {hw.status === 'graded'
-                              ? 'تم التصحيح'
-                              : hw.status === 'submitted'
-                                ? 'تم التسليم'
-                                : 'لم يُسلم بعد'}
-                          </span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
               </section>
             )}
 

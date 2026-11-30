@@ -21,7 +21,7 @@ import {
 import {BrandLogo} from '../components/BrandLogo';
 import {PWAInstallButton} from '../components/PWAInstallButton';
 import {AssistantsAndSettingsTab} from '../components/teacher/AssistantsAndSettingsTab';
-import {ExamsHomeworkTab} from '../components/teacher/ExamsHomeworkTab';
+import {ExamsTab} from '../components/teacher/ExamsTab';
 import {FinanceTab} from '../components/teacher/FinanceTab';
 import {GroupsTab} from '../components/teacher/GroupsTab';
 import {ScannerTab} from '../components/teacher/ScannerTab';
@@ -82,7 +82,6 @@ export function TeacherWorkspace({user, onLogout}: TeacherWorkspaceProps) {
   const canDailyClose = Boolean(perms.finance_daily_close);
   const canProfitReports = Boolean(perms.finance_profit_reports);
   const canManageExams = Boolean(perms.exams_manage);
-  const canManageHomework = Boolean(perms.homework_manage);
   const canWhatsApp = Boolean(perms.whatsapp_prepare);
   const canPortalInvites = Boolean(perms.portal_invites);
   const hasAnyFinance = canCollect || canExpenses || canDailyClose || canProfitReports;
@@ -653,10 +652,9 @@ export function TeacherWorkspace({user, onLogout}: TeacherWorkspaceProps) {
           )}
 
           {tab === 'exams' && (
-            <ExamsHomeworkTab
+            <ExamsTab
               groups={groups}
               canManageExams={canManageExams}
-              canManageHomework={canManageHomework}
               onNotify={notify}
             />
           )}

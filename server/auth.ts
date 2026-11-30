@@ -37,7 +37,6 @@ export const ALL_ASSISTANT_PERMISSIONS = [
   'finance_daily_close',
   'finance_profit_reports',
   'exams_manage',
-  'homework_manage',
   'whatsapp_prepare',
   'portal_invites',
 ] as const;
@@ -46,7 +45,7 @@ export type AssistantPermissionKey = (typeof ALL_ASSISTANT_PERMISSIONS)[number];
 
 export interface SessionTokenPayload {
   uid: string;
-  role: 'super_admin' | 'teacher_admin' | 'assistant' | 'guardian';
+  role: 'super_admin' | 'teacher_admin' | 'assistant' | 'student' | 'guardian';
   exp: number;
   support?: {
     teacherId: string;
@@ -60,7 +59,7 @@ export interface AuthContext {
   userId: string;
   email: string;
   displayName: string;
-  role: 'super_admin' | 'teacher_admin' | 'assistant' | 'guardian';
+  role: 'super_admin' | 'teacher_admin' | 'assistant' | 'student' | 'guardian';
   teacherId: string | null;
   memberRole: 'teacher_admin' | 'assistant' | null;
   permissions: Record<string, boolean>;

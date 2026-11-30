@@ -1,6 +1,6 @@
-# فصلاوي — FASLAWY (نظام إدارة الدروس والسناتر التعليمية)
+# Faslawy 3 — منصة إدارة الدروس والسناتر التعليمية
 
-منصة متكاملة باللغة العربية (RTL) لإدارة المعلمين والسناتر التعليمية: تسجيل الحضور بكروت QR أو الكود الرقمي (مع دعم العمل بدون إنترنت)، إدارة المجموعات والمواعيد، دفتر المصروفات والمدفوعات وعكس الحركات، سجل الامتحانات والواجبات، صلاحيات المساعدين الدقيقة، قوالب واتساب، وبوابة قراءة فقط للطالب وولي الأمر، بالإضافة إلى لوحة تحكم كاملة لمالك المنصة.
+نسخة مستقلة باللغة العربية (RTL) لإدارة مالك المنصة والمدرسين والطلاب: الموافقات والحسابات والحدود والمدد، تسجيل الحضور بكروت QR أو الكود الرقمي، المجموعات والمواعيد، المصروفات والمدفوعات، الامتحانات والدرجات، وصلاحيات المساعدين الدقيقة. لكل طالب هوية دخول مستقلة مع عزل بياناته عن بقية الطلاب. لا تتضمن Faslawy 3 الواجبات المنزلية.
 
 ---
 
@@ -61,8 +61,12 @@
    1. `supabase/migrations/001_schema.sql` (إنشاء الجداول والعلاقات والفهارس والقيود)
    2. `supabase/migrations/002_rls_policies.sql` (تفعيل سياسات RLS لعزل بيانات كل معلم وصلاحيات المالك والمساعد وولي الأمر)
    3. `supabase/migrations/003_functions_rpc.sql` (الدوال الذرية لمنع تجاوز حدود الباقات ومزامنة الحضور وعكس المدفوعات)
-   4. `supabase/storage_policies.sql` (سياسات حاوية `card-templates` الخاصة بقوالب الكروت)
-   5. *(اختياري في بيئة التجربة فقط)* `supabase/seed_test_only.sql` — **لا تشغّله في الإنتاج**.
+   4. `supabase/migrations/004_portal_invite_atomic.sql`
+   5. `supabase/migrations/005_redeem_invite_execute_privilege.sql`
+   6. `supabase/migrations/006_redeem_invite_revoke_public.sql`
+   7. `supabase/migrations/007_faslawy3_student_accounts_no_homework.sql` (هوية الطالب، عزل القراءة الذاتية، وإخراج الواجبات)
+   8. `supabase/storage_policies.sql` (سياسات حاوية `card-templates` الخاصة بقوالب الكروت)
+   9. *(اختياري في بيئة التجربة فقط)* `supabase/seed_test_only.sql` — **لا تشغّله في الإنتاج**.
 3. من **Project Settings → API** انسخ القيم التالية وضعها في ملف `.env` (أو Secrets في منصة الاستضافة):
    - `VITE_SUPABASE_URL` (رابط المشروع العام)
    - `VITE_SUPABASE_ANON_KEY` (المفتاح العام `anon` فقط)
@@ -71,18 +75,16 @@
 
 ---
 
-## 5. رفع المشروع إلى مستودع GitHub جديد
+## 5. مستودع GitHub
 
-1. أنشئ مستودعًا خاصًا (Private Repository) جديدًا على GitHub.
-2. لا ترفع ملف `.env` أبدًا (محمي تلقائيًا داخل `.gitignore`).
-3. ارفع الملفات إلى المستودع الجديد:
+المستودع الخاص الرسمي لهذه النسخة هو: <https://github.com/Faslawy/faslawy-3>.
+لا ترفع ملف `.env` أبدًا (محمي تلقائيًا داخل `.gitignore`).
+
+لرفع تحديثات جديدة:
    ```bash
-   git init
    git add .
-   git commit -m "Initial FASLAWY rebuild"
-   git branch -M main
-   git remote add origin <URL_المستودع_الجديد>
-   git push -u origin main
+   git commit -m "Describe the change"
+   git push origin master
    ```
 
 ---
