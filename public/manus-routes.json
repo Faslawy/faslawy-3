@@ -1,0 +1,10 @@
+{
+  "routes": [
+    {"path": "/", "title": "فصلاوي"},
+    {"path": "/login", "title": "تسجيل الدخول"},
+    {"path": "/owner", "title": "لوحة مالك المنصة"},
+    {"path": "/teacher", "title": "مساحة المعلم"},
+    {"path": "/portal", "title": "بوابة الطالب وولي الأمر"},
+    {"path": "/legal", "title": "الشروط والخصوصية"}
+  ]
+}

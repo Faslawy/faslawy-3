@@ -1,0 +1,9 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+data
+dist
+public/faslawy-complete-package.zip
+npm-debug.log*
