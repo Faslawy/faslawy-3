@@ -11,7 +11,19 @@ import {TeacherWorkspace} from './pages/TeacherWorkspace';
 import {PortalDashboard} from './pages/PortalDashboard';
 import {apiFetch, setAuthToken, type AuthUser} from './lib/api';
 
+const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function appPath(pathname: string): string {
+  if (!APP_BASE_PATH) return pathname;
+  if (pathname === APP_BASE_PATH || pathname === `${APP_BASE_PATH}/`) return '/';
+  return pathname.startsWith(`${APP_BASE_PATH}/`)
+    ? pathname.slice(APP_BASE_PATH.length)
+    : pathname;
+}
+
 function getRouteFromPath(pathname: string): PublicRoute {
+  pathname = appPath(pathname);
+  if (pathname === '/login') return 'login';
   if (pathname === '/login') return 'login';
   if (pathname === '/privacy') return 'privacy';
   if (pathname === '/terms') return 'terms';
@@ -51,7 +63,8 @@ export default function App() {
   }, []);
 
   const handleNavigate = (nextRoute: PublicRoute, sectionId?: string) => {
-    const targetPath = nextRoute === 'landing' ? '/' : `/${nextRoute}`;
+    const routePath = nextRoute === 'landing' ? '/' : `/${nextRoute}`;
+    const targetPath = `${APP_BASE_PATH}${routePath}`;
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }

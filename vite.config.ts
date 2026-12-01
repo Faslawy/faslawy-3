@@ -6,7 +6,10 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const githubPages = process.env.GITHUB_ACTIONS === 'true' || process.env.VITE_GITHUB_PAGES === 'true';
+  const base = githubPages ? '/faslawy-3/' : '/';
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -29,8 +32,8 @@ export default defineConfig(() => {
           display: 'standalone',
           dir: 'rtl',
           lang: 'ar',
-          start_url: '/',
-          scope: '/',
+          start_url: base,
+          scope: base,
           icons: [
             {
               src: '/pwa-192x192.png',
