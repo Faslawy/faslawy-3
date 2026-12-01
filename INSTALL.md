@@ -3,7 +3,7 @@
 ## المتطلبات
 
 - Node.js 20 أو أحدث
-- مشروع Supabase: `tufztixzlobmmvofnoux`
+- مشروع Supabase Faslawy 3: `axhfjaytznwzbbvqlrjq`
 - مفتاح Supabase عام للواجهة
 - مفتاح Supabase سري للخادم فقط
 
@@ -34,7 +34,7 @@ npm start
 ```bash
 docker build -t faslawy .
 docker run --rm -p 3000:3000 \
-  -e VITE_SUPABASE_URL="https://tufztixzlobmmvofnoux.supabase.co" \
+  -e VITE_SUPABASE_URL="https://axhfjaytznwzbbvqlrjq.supabase.co" \
   -e VITE_SUPABASE_ANON_KEY="..." \
   -e SUPABASE_SERVICE_ROLE_KEY="..." \
   -e FASLAWY_SESSION_SECRET="..." \
